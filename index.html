@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后羿射日．閱讀密室逃脫</title>
+<meta name="description" content="〈后羿射日〉閱讀理解密室逃脫遊戲，支援粵語朗讀、大字體與專心模式，適合所有學生。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════
+   〈后羿射日〉閱讀密室逃脫
+   單元五 神話故事 —— 神話的特點
+   無障礙調整版（讀寫障礙 / 專注不足友善）
+   ══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    /* 烈日焦土主題色 */
+    --sky-top:   #5a1c0a;   /* 焦灼的天 */
+    --sky-mid:   #bf4d18;   /* 烈日當空 */
+    --sky-bot:   #f0a93c;   /* 曬裂的大地 */
+    --mist:      #ffe4a8;
+
+    /* 后羿的弓箭：深青 + 金 */
+    --bow:       #1f6b5c;
+    --bow-d:     #14493f;
+    --sun:       #d94a1e;   /* 太陽紅 */
+    --sun-d:     #a63410;
+    --mark:      #f0b93a;
+    --mark-lite: #ffe3a5;
+
+    /* 紙卡：暖米色底，降低眩光 */
+    --paper:     #fdf7ea;
+    --paper-2:   #f5ecd9;
+    --ink:       #2e1c10;   /* 主要文字，對比 > 12:1 */
+    --ink-mid:   #5c4632;
+    --line:      #dbcaa9;
+
+    --ok:        #16713f;
+    --ok-bg:     #e3f3e8;
+    --ng:        #b3341f;
+    --ng-bg:     #fbe9e4;
+
+    --radius:    18px;
+}
+
+html { scroll-behavior: smooth; font-size: 100%; }
+body {
+    min-height: 100vh;
+    font-family: 'Noto Sans TC', system-ui, sans-serif;
+    font-weight: 500;
+    overflow-x: hidden;
+    line-height: 2;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    background: var(--sky-top);
+}
+
+/* ── 烈日背景 ───────────────────────── */
+.sea-bg {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: linear-gradient(180deg,
+        var(--sky-top) 0%, var(--sky-mid) 46%, var(--sky-bot) 88%, var(--mist) 100%);
+}
+/* 高掛的日輪光暈 */
+.beam {
+    position: absolute; top: 6%; left: 62%;
+    width: 44vw; height: 44vw; max-width: 460px; max-height: 460px;
+    background: radial-gradient(circle at center, rgba(255,228,168,0.42), transparent 62%);
+    filter: blur(26px);
+}
+.beam.b2 { top: 18%; left: 12%; width: 34vw; height: 34vw; opacity: 0.5; }
+
+/* 龜裂的地平線 */
+.ridge { position: absolute; bottom: 0; left: 0; width: 100%; height: 110px; opacity: 0.5; }
+
+/* 熱氣：只在「動畫模式」下上升 */
+.heat {
+    position: absolute; bottom: -30px;
+    width: 3px; height: 60px;
+    background: linear-gradient(180deg, transparent, rgba(255,228,168,0.55), transparent);
+    border-radius: 3px;
+    opacity: 0;
+}
+body.motion-on .heat {
+    /* 用長寫屬性：簡寫會把下面各顆設定的 duration/delay 重設為 0s */
+    animation-name: shimmer;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes shimmer {
+    0%   { transform: translateY(0)      scaleY(0.6); opacity: 0; }
+    18%  { opacity: 0.8; }
+    100% { transform: translateY(-96vh)  scaleY(1.4); opacity: 0; }
+}
+.h1 { left: 12%; animation-duration: 14s; animation-delay: -2s; }
+.h2 { left: 30%; animation-duration: 19s; animation-delay: -8s; height: 44px; }
+.h3 { left: 52%; animation-duration: 16s; animation-delay: -13s; }
+.h4 { left: 73%; animation-duration: 22s; animation-delay: -5s; height: 72px; }
+.h5 { left: 90%; animation-duration: 17s; animation-delay: -18s; height: 50px; }
+
+/* ── 工具列 ─────────────────────────── */
+.toolbar {
+    position: fixed; top: 0.9rem; right: 0.9rem; z-index: 300;
+    display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end;
+}
+.tool-btn {
+    min-height: 48px; padding: 0 0.95rem;
+    display: flex; align-items: center; gap: 0.4rem;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit; font-size: 0.95rem; font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+}
+.tool-btn:hover { background: #fff; }
+.tool-btn[aria-pressed="true"] {
+    background: var(--mark); border-color: var(--sun-d); color: #2a1500;
+}
+
+/* ── 角色 ─────────────────────────── */
+.character-wrap {
+    position: fixed; bottom: 0; right: 1rem; z-index: 90;
+    width: 120px; pointer-events: none; transform-origin: bottom center;
+}
+body.motion-on .character-wrap { animation: sway 6s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.character-wrap img { width: 100%; display: block; }
+
+/* ── 畫面切換 ──────────────────────── */
+.screen {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 5.5rem 1.2rem 3rem;
+}
+.screen.hidden { display: none; }
+
+/* ── 首頁 ─────────────────────────── */
+.home-hero { text-align: center; margin-bottom: 2rem; max-width: 660px; }
+.home-eyebrow {
+    display: inline-block;
+    padding: 0.3rem 1rem; border-radius: 100px;
+    background: var(--sun); color: #fff;
+    font-size: 0.95rem; font-weight: 700; letter-spacing: 0.15em;
+    margin-bottom: 1.1rem;
+}
+.home-main-title {
+    font-size: clamp(2.6rem, 9vw, 4.4rem);
+    font-weight: 900; color: #fff;
+    letter-spacing: 0.12em; line-height: 1.25;
+    text-shadow: 0 3px 0 var(--sun-d), 0 6px 26px rgba(0,0,0,0.4);
+}
+.home-sub-title {
+    font-size: clamp(1.05rem, 3vw, 1.35rem);
+    color: var(--mark-lite); font-weight: 700;
+    letter-spacing: 0.28em; margin-top: 0.7rem;
+}
+.home-desc {
+    font-size: 1.05rem; color: #fff;
+    margin-top: 1.2rem; line-height: 2.1;
+    background: rgba(90,28,10,0.6);
+    border-radius: var(--radius);
+    padding: 1rem 1.3rem;
+}
+
+.sel-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.2rem; width: 100%; max-width: 800px; margin-bottom: 1.8rem;
+}
+.sel-panel {
+    background: var(--paper);
+    border: 3px solid var(--line);
+    border-radius: 22px;
+    padding: 1.3rem;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.24);
+}
+.sel-head {
+    font-size: 1.1rem; font-weight: 900; color: var(--ink);
+    letter-spacing: 0.1em; margin-bottom: 1rem;
+    padding-bottom: 0.6rem; border-bottom: 3px dotted var(--line);
+}
+.choice-list { display: flex; flex-direction: column; gap: 0.8rem; }
+.choice-btn {
+    display: flex; align-items: center; gap: 0.85rem;
+    min-height: 64px; padding: 0.8rem 1rem;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    background: #fff; color: var(--ink);
+    font-family: inherit; font-size: 1rem;
+    cursor: pointer; text-align: left; width: 100%;
+}
+.choice-btn:hover { border-color: var(--bow); background: var(--paper-2); }
+.choice-btn.picked {
+    border-color: var(--sun); background: var(--mark-lite);
+    box-shadow: inset 0 0 0 3px rgba(217,74,30,0.25);
+}
+.choice-btn.picked::after { content: '✔'; margin-left: auto; color: var(--sun); font-weight: 900; font-size: 1.3rem; }
+.choice-icon { font-size: 1.9rem; flex-shrink: 0; }
+.choice-name { font-weight: 700; line-height: 1.4; }
+.choice-hint { font-size: 0.9rem; color: var(--ink-mid); margin-top: 0.15rem; line-height: 1.6; }
+
+.btn-start {
+    min-height: 68px; padding: 0 3.5rem;
+    background: var(--sun); border: 3px solid var(--sun-d);
+    border-radius: 100px;
+    font-family: inherit; font-size: 1.35rem; font-weight: 900;
+    color: #fff; cursor: pointer; letter-spacing: 0.1em;
+    box-shadow: 0 6px 0 var(--sun-d);
+}
+.btn-start:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-start:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--sun-d); }
+.btn-start:disabled { background: #8a7a70; border-color: #665a52; box-shadow: 0 6px 0 #665a52; cursor: not-allowed; }
+
+.divider-note {
+    text-align: center; font-size: 0.95rem; color: #fff;
+    margin-top: 1.5rem; background: rgba(90,28,10,0.55);
+    padding: 0.6rem 1.1rem; border-radius: 100px;
+}
+
+/* ── 返回鍵 ───────────────────────── */
+.btn-back {
+    position: fixed; top: 0.9rem; left: 0.9rem; z-index: 300;
+    min-height: 48px; padding: 0 1.1rem;
+    display: flex; align-items: center; gap: 0.35rem;
+    background: var(--paper); border: 2px solid var(--line);
+    border-radius: 14px; color: var(--ink);
+    font-size: 0.95rem; font-family: inherit; font-weight: 700;
+    cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+}
+.btn-back:hover { background: #fff; }
+
+/* ── 遊戲畫面 ─────────────────────── */
+.game-inner {
+    width: 100%; max-width: 780px;
+    display: flex; flex-direction: column; align-items: center; gap: 1rem;
+}
+.pg-wrap { width: 100%; }
+.pg-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
+.pg-level { font-size: 1.25rem; color: #fff; font-weight: 900; letter-spacing: 0.08em; }
+.pg-count { font-size: 1rem; color: var(--mark-lite); font-weight: 700; }
+.pg-track { height: 14px; background: rgba(90,28,10,0.55); border-radius: 10px; overflow: hidden; border: 2px solid rgba(255,255,255,0.35); }
+.pg-fill { height: 100%; background: var(--mark); border-radius: 8px; transition: width 0.4s ease; }
+
+/* 碎片：射落的日輪 */
+.frag-row { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; width: 100%; }
+.frag-slot {
+    width: 54px; height: 54px;
+    border: 4px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'ZCOOL XiaoWei', serif; font-size: 1.6rem;
+    color: rgba(255,255,255,0.55);
+    background: rgba(90,28,10,0.4);
+}
+.frag-slot.lit {
+    border-color: var(--mark); color: #4a2c00;
+    background: var(--mark-lite);
+    box-shadow: 0 0 0 4px rgba(240,185,58,0.32);
+}
+
+/* 場景 */
+.scene-wrap {
+    width: 100%; display: flex; align-items: center; gap: 0.85rem;
+    padding: 0.85rem 1.2rem;
+    background: rgba(90,28,10,0.6);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: var(--radius);
+}
+.scene-icon { font-size: 1.8rem; flex-shrink: 0; }
+.scene-body { font-size: 1rem; color: #fff; line-height: 1.8; }
+
+/* 題目卡 */
+.q-card {
+    width: 100%;
+    background: var(--paper);
+    border: 3px solid var(--line);
+    border-radius: 22px;
+    padding: 1.6rem 1.5rem;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.26);
+}
+.q-head { display: flex; align-items: flex-start; gap: 0.8rem; margin-bottom: 1rem; }
+.q-text {
+    flex: 1;
+    font-size: clamp(1.15rem, 3.2vw, 1.4rem);
+    font-weight: 700; line-height: 2.1; color: var(--ink);
+    letter-spacing: 0.06em;
+}
+.btn-speak {
+    flex-shrink: 0;
+    min-width: 56px; min-height: 56px;
+    border-radius: 14px;
+    border: 3px solid var(--bow);
+    background: #fff; color: var(--bow);
+    font-size: 1.5rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.btn-speak:hover { background: #e6f2ef; }
+.btn-speak.speaking { background: var(--bow); color: #fff; }
+
+/* 課文小提示 */
+.q-quote {
+    background: var(--paper-2);
+    border-left: 8px solid var(--mark);
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1.2rem;
+    font-size: 1.02rem; line-height: 2; color: var(--ink-mid);
+}
+.q-quote b { color: var(--ink); font-weight: 700; background: var(--mark-lite); padding: 0 0.15em; border-radius: 3px; }
+
+.ans-grid { display: flex; flex-direction: column; gap: 0.8rem; }
+.ans-btn {
+    display: flex; align-items: center; gap: 0.85rem;
+    min-height: 66px; padding: 0.8rem 1rem;
+    border: 3px solid var(--line);
+    background: #fff; border-radius: 14px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: clamp(1.02rem, 2.8vw, 1.15rem);
+    font-weight: 500; letter-spacing: 0.05em;
+    cursor: pointer; text-align: left; line-height: 1.8; width: 100%;
+}
+.ans-btn:hover:not(:disabled) { border-color: var(--bow); background: var(--paper-2); }
+.ans-badge {
+    min-width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--bow); color: #fff;
+    font-size: 1.05rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.ans-btn.correct { border-color: var(--ok); background: var(--ok-bg); }
+.ans-btn.correct .ans-badge { background: var(--ok); }
+.ans-btn.correct::after { content: '⭕'; margin-left: auto; font-size: 1.4rem; }
+.ans-btn.wrong { border-color: var(--ng); background: var(--ng-bg); color: #7c3a2c; }
+.ans-btn.wrong .ans-badge { background: var(--ng); }
+.ans-btn.wrong::after { content: '✕'; margin-left: auto; font-size: 1.4rem; color: var(--ng); font-weight: 900; }
+.ans-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+
+/* 回饋 */
+.fb-box { width: 100%; padding: 1.1rem 1.3rem; border-radius: var(--radius); display: none; border: 3px solid; }
+.fb-box.show { display: block; }
+.fb-box.fb-ok { background: var(--ok-bg); border-color: var(--ok); }
+.fb-box.fb-ng { background: var(--ng-bg); border-color: var(--ng); }
+.fb-box.fb-tip{ background: #fff5dc; border-color: var(--mark); }
+.fb-head { font-size: 1.15rem; font-weight: 900; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.fb-box.fb-ok .fb-head { color: var(--ok); }
+.fb-box.fb-ng .fb-head { color: var(--ng); }
+.fb-box.fb-tip .fb-head { color: #8a5a00; }
+.fb-explain { font-size: 1.05rem; color: var(--ink); line-height: 2.05; }
+.btn-speak-sm {
+    min-height: 40px; padding: 0 0.8rem;
+    border-radius: 10px; border: 2px solid currentColor;
+    background: rgba(255,255,255,0.7);
+    font-family: inherit; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; color: inherit;
+}
+.fb-frag { margin-top: 0.8rem; display: none; align-items: center; gap: 0.6rem; font-size: 1.05rem; font-weight: 700; color: #8a5a00; }
+.fb-frag.show { display: flex; }
+.fb-frag-char {
+    font-family: 'ZCOOL XiaoWei', serif; font-size: 2rem; color: #4a2c00;
+    background: var(--mark-lite); border: 3px solid var(--mark);
+    border-radius: 50%; width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.action-row { display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap; width: 100%; }
+.btn-next {
+    min-height: 62px; padding: 0 2.8rem;
+    background: var(--sun); border: 3px solid var(--sun-d);
+    border-radius: 100px;
+    font-family: inherit; font-size: 1.15rem; font-weight: 900;
+    color: #fff; cursor: pointer; display: none;
+    box-shadow: 0 5px 0 var(--sun-d);
+}
+.btn-next:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--sun-d); }
+
+/* ── 姓名輸入 ─────────────────────── */
+.name-wrap { text-align: center; max-width: 520px; width: 100%; }
+.name-icon { font-size: 3.6rem; margin-bottom: 0.8rem; }
+.name-title { font-size: clamp(1.7rem, 5vw, 2.4rem); font-weight: 900; color: #fff; margin-bottom: 0.5rem; text-shadow: 0 3px 0 var(--sun-d); }
+.name-sub { font-size: 1.05rem; color: var(--mark-lite); margin-bottom: 1.6rem; font-weight: 700; }
+.name-card { background: var(--paper); border: 3px solid var(--line); border-radius: 22px; padding: 1.8rem 1.5rem; box-shadow: 0 6px 0 rgba(0,0,0,0.26); }
+.name-label { font-size: 1.05rem; color: var(--ink); font-weight: 700; margin-bottom: 0.7rem; display: block; text-align: left; }
+.name-input {
+    width: 100%; min-height: 64px; padding: 0.7rem 1rem;
+    border: 3px solid var(--line); border-radius: 12px;
+    font-family: inherit; font-size: 1.5rem; font-weight: 700;
+    color: var(--ink); background: #fff;
+    outline: none; text-align: center; letter-spacing: 0.15em;
+}
+.name-input:focus { border-color: var(--bow); box-shadow: 0 0 0 4px rgba(31,107,92,0.2); }
+.btn-confirm {
+    min-height: 66px; padding: 0 3rem; margin-top: 1.2rem;
+    background: var(--mark); border: 3px solid #b0871a;
+    border-radius: 100px;
+    font-family: inherit; font-size: 1.2rem; font-weight: 900;
+    color: #3a2600; cursor: pointer;
+    box-shadow: 0 5px 0 #b0871a;
+}
+.btn-confirm:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #b0871a; }
+.btn-confirm:disabled { background: #bfb6ab; border-color: #91887e; box-shadow: 0 5px 0 #91887e; color: #5d564e; cursor: not-allowed; }
+
+/* ── 證書 ─────────────────────────── */
+.victory-wrap { text-align: center; max-width: 700px; width: 100%; }
+.victory-icon { font-size: 3.8rem; margin-bottom: 0.6rem; display: inline-block; }
+.victory-title { font-size: clamp(1.8rem, 5.5vw, 2.8rem); font-weight: 900; color: #fff; margin-bottom: 0.4rem; text-shadow: 0 3px 0 var(--sun-d); }
+.victory-sub { font-size: 1.05rem; color: var(--mark-lite); margin-bottom: 1.6rem; font-weight: 700; }
+
+.cert-box {
+    position: relative;
+    background: linear-gradient(160deg, #fffdf5 0%, #f8f0dd 100%);
+    border: 5px solid var(--mark);
+    border-radius: 22px;
+    padding: 2.2rem 1.6rem;
+    margin-bottom: 1.6rem;
+    overflow: hidden;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.28);
+}
+.cert-box::before {
+    content: ''; position: absolute; inset: 10px;
+    border: 2px dashed rgba(217,74,30,0.35); border-radius: 14px; pointer-events: none;
+}
+.cert-header { font-size: 0.95rem; color: var(--sun-d); letter-spacing: 0.3em; margin-bottom: 1.1rem; font-weight: 700; }
+.cert-title-zh { font-size: 1.3rem; color: var(--ink-mid); font-weight: 700; }
+.cert-student-name {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+    color: var(--sun); margin: 0.4rem 0; letter-spacing: 0.12em;
+}
+.cert-text { font-size: 1.05rem; color: var(--ink); line-height: 2.05; margin: 0.5rem 0; }
+.cert-divider { width: 150px; height: 3px; background: var(--mark); margin: 1.1rem auto; border-radius: 3px; }
+.cert-chars { display: flex; justify-content: center; gap: 0.45rem; flex-wrap: wrap; margin: 0.9rem 0; }
+.cert-char {
+    width: 54px; height: 54px;
+    border: 3px solid var(--mark); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'ZCOOL XiaoWei', serif; font-size: 1.85rem;
+    color: #4a2c00; background: var(--mark-lite);
+}
+.cert-phrase { font-family: 'ZCOOL XiaoWei', serif; font-size: clamp(1.4rem, 4.5vw, 2rem); color: var(--sun-d); letter-spacing: 0.15em; margin: 0.4rem 0; }
+.cert-score { font-size: 1.05rem; color: var(--ink); font-weight: 700; }
+.cert-date { font-size: 0.95rem; color: var(--ink-mid); margin-top: 0.3rem; }
+.cert-seal {
+    position: absolute; bottom: 1.2rem; right: 1.2rem;
+    width: 74px; height: 74px;
+    border: 4px solid var(--sun); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'ZCOOL XiaoWei', serif; font-size: 0.95rem;
+    color: var(--sun); text-align: center; line-height: 1.4;
+    background: rgba(217,74,30,0.08);
+    transform: rotate(-9deg);
+}
+
+.quote-block {
+    font-size: 1.05rem; color: #fff; line-height: 2.1; margin-bottom: 1.6rem;
+    background: rgba(90,28,10,0.6); border-radius: var(--radius); padding: 1.1rem 1.3rem;
+}
+.quote-attr { font-size: 0.95rem; color: var(--mark-lite); }
+.final-btns { display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap; }
+.btn-home, .btn-replay {
+    min-height: 60px; padding: 0 2.2rem;
+    border-radius: 100px; font-family: inherit;
+    font-size: 1.08rem; font-weight: 900; cursor: pointer;
+}
+.btn-home { background: var(--paper); border: 3px solid var(--line); color: var(--ink); box-shadow: 0 5px 0 rgba(0,0,0,0.28); }
+.btn-replay { background: transparent; border: 3px solid #fff; color: #fff; }
+.btn-replay:hover { background: rgba(255,255,255,0.15); }
+
+/* 彩帶：只在動畫模式下出現 */
+.confetti-p { position: fixed; pointer-events: none; z-index: 999; animation: cFall var(--dur,3s) ease-in forwards; }
+@keyframes cFall {
+    0%   { transform: translateY(-15px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(108vh) rotate(520deg); opacity: 0; }
+}
+
+/* ── 鍵盤焦點：清楚可見 ────────────── */
+:is(button, input):focus-visible {
+    outline: 4px solid var(--mark);
+    outline-offset: 3px;
+}
+
+/* ── 大字模式 ──────────────────────── */
+body.big-text { letter-spacing: 0.08em; }
+body.big-text .q-text   { font-size: clamp(1.45rem, 4.2vw, 1.8rem); line-height: 2.2; }
+body.big-text .ans-btn  { font-size: clamp(1.25rem, 3.6vw, 1.45rem); min-height: 78px; }
+body.big-text .q-quote  { font-size: 1.2rem; }
+body.big-text .fb-explain { font-size: 1.22rem; }
+body.big-text .scene-body { font-size: 1.15rem; }
+body.big-text .home-desc  { font-size: 1.2rem; }
+body.big-text .choice-name{ font-size: 1.18rem; }
+body.big-text .choice-hint{ font-size: 1.02rem; }
+body.big-text .cert-text  { font-size: 1.2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 620px) {
+    .sel-grid { grid-template-columns: 1fr; }
+    .screen { padding: 6.5rem 0.9rem 2.5rem; }
+    .q-card { padding: 1.2rem 1rem; }
+    .frag-slot { width: 44px; height: 44px; font-size: 1.3rem; }
+    .cert-char { width: 44px; height: 44px; font-size: 1.5rem; }
+    .character-wrap { width: 84px; opacity: 0.9; }
+    .tool-btn { font-size: 0.85rem; padding: 0 0.7rem; }
+    .cert-seal { width: 62px; height: 62px; font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="sea-bg" aria-hidden="true">
+    <div class="beam"></div>
+    <div class="beam b2"></div>
+    <div class="heat h1"></div>
+    <div class="heat h2"></div>
+    <div class="heat h3"></div>
+    <div class="heat h4"></div>
+    <div class="heat h5"></div>
+    <svg class="ridge" viewBox="0 0 1440 110" preserveAspectRatio="none">
+        <path fill="#ffe4a8" d="M0,88 L130,58 L230,86 L360,52 L500,84 L640,56 L780,88 L920,54 L1060,86 L1200,58 L1340,84 L1440,62 L1440,110 L0,110 Z"/>
+    </svg>
+</div>
+
+<div class="toolbar">
+    <button class="tool-btn" id="btnMotion" onclick="toggleMotion()" aria-pressed="false">☀️ <span id="motionLabel">動畫關</span></button>
+    <button class="tool-btn" id="btnText"   onclick="toggleBigText()" aria-pressed="false">🔠 <span id="textLabel">字級標準</span></button>
+    <button class="tool-btn" id="btnSound"  onclick="toggleSound()" aria-pressed="false">🔇 <span id="soundLabel">音樂關</span></button>
+</div>
+
+<div class="character-wrap" id="characterWrap">
+    <img src="assets/img/character.png" alt="陪你闖關的小夥伴" onerror="this.parentElement.style.display='none'">
+</div>
+
+<audio id="bgm" src="assets/audio/Music_Trap_Drama.mp3" loop preload="none"></audio>
+<audio id="sfxWin" src="assets/audio/Awards.m4a" preload="none"></audio>
+
+<!-- ═══════════ 首頁 ═══════════ -->
+<div class="screen" id="homeScreen">
+    <div class="home-hero">
+        <p class="home-eyebrow">🏹 閱讀密室逃脫</p>
+        <h1 class="home-main-title">后羿射日</h1>
+        <p class="home-sub-title">神話故事．射日挑戰</p>
+        <p class="home-desc">
+            十個太陽一起跑上天空，莊稼曬枯、河水蒸乾。<br>
+            神箭手后羿翻過九十九座高山，來到東海邊。<br>
+            他要射下多餘的太陽，卻特意留下了一個。<br>
+            答對一題射落一輪日，集滿碎片就能救回大地！
+        </p>
+    </div>
+
+    <div class="sel-grid">
+        <div class="sel-panel">
+            <div class="sel-head">🎯 一、選難度</div>
+            <div class="choice-list">
+                <button class="choice-btn" id="cBeginner" onclick="pick('diff','beginner',this)">
+                    <span class="choice-icon">🌱</span>
+                    <div class="choice-info">
+                        <div class="choice-name">學徒射手</div>
+                        <div class="choice-hint">故事發生什麼事．人物與情節</div>
+                    </div>
+                </button>
+                <button class="choice-btn" id="cExpert" onclick="pick('diff','expert',this)">
+                    <span class="choice-icon">🏹</span>
+                    <div class="choice-info">
+                        <div class="choice-name">神箭高手</div>
+                        <div class="choice-hint">神話特點、修辭與人物精神</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <div class="sel-panel">
+            <div class="sel-head">🗝️ 二、選關卡數</div>
+            <div class="choice-list">
+                <button class="choice-btn" id="c5" onclick="pick('levels',5,this)">
+                    <span class="choice-icon">☀️</span>
+                    <div class="choice-info">
+                        <div class="choice-name">五關．小試身手</div>
+                        <div class="choice-hint">約 3 分鐘，輕鬆體驗</div>
+                    </div>
+                </button>
+                <button class="choice-btn" id="c7" onclick="pick('levels',7,this)">
+                    <span class="choice-icon">⛰️</span>
+                    <div class="choice-info">
+                        <div class="choice-name">七關．登上高山</div>
+                        <div class="choice-hint">約 4 分鐘，完整挑戰</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-start" id="btnStart" onclick="startGame()" disabled>✨ 開始射日</button>
+    <p class="divider-note">💡 答錯不扣分，會給你提示，可以再選一次</p>
+</div>
+
+<!-- ═══════════ 遊戲畫面 ═══════════ -->
+<div class="screen hidden" id="gameScreen">
+    <button class="btn-back" onclick="goHome()">← 回首頁</button>
+    <div class="game-inner">
+        <div class="pg-wrap">
+            <div class="pg-meta">
+                <span class="pg-level" id="pgLevel">第 1 關</span>
+                <span class="pg-count" id="pgCount">還有 5 關</span>
+            </div>
+            <div class="pg-track"><div class="pg-fill" id="pgFill" style="width:0%"></div></div>
+        </div>
+        <div class="frag-row" id="fragRow"></div>
+        <div class="scene-wrap">
+            <span class="scene-icon" id="sceneIcon">🌅</span>
+            <div class="scene-body" id="sceneBody"></div>
+        </div>
+        <div class="q-card" id="qCard">
+            <div class="q-head">
+                <div class="q-text" id="qText"></div>
+                <button class="btn-speak" id="btnSpeak" onclick="speakQuestion()" title="用廣東話朗讀題目與選項" aria-label="用廣東話朗讀題目與選項">🔈</button>
+            </div>
+            <div class="q-quote" id="qQuote"></div>
+            <div class="ans-grid" id="ansGrid"></div>
+        </div>
+        <div class="fb-box" id="fbBox">
+            <div class="fb-head" id="fbHead">
+                <span id="fbHeadText"></span>
+                <button class="btn-speak-sm" onclick="speakFeedback()">🔈 讀畀我聽</button>
+            </div>
+            <div class="fb-explain" id="fbExplain"></div>
+            <div class="fb-frag" id="fbFrag">
+                <span>拿到碎片：</span>
+                <span class="fb-frag-char" id="fbFragChar"></span>
+            </div>
+        </div>
+        <div class="action-row">
+            <button class="btn-next" id="btnNext" onclick="nextLevel()">下一關 →</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ 姓名輸入 ═══════════ -->
+<div class="screen hidden" id="nameScreen">
+    <div class="name-wrap">
+        <div class="name-icon">🏆</div>
+        <h2 class="name-title">全部關卡完成！</h2>
+        <p class="name-sub">寫下你的名字，領取專屬證書</p>
+        <div class="name-card">
+            <label class="name-label" for="nameInput">✏️ 我的名字</label>
+            <input class="name-input" id="nameInput" type="text" placeholder="請輸入姓名" maxlength="10"
+                oninput="document.getElementById('btnConfirm').disabled = this.value.trim().length === 0">
+            <br>
+            <button class="btn-confirm" id="btnConfirm" onclick="showVictory()" disabled>🎓 領取證書 →</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ 證書 ═══════════ -->
+<div class="screen hidden" id="victoryScreen">
+    <div class="victory-wrap">
+        <div class="victory-icon">🎊</div>
+        <h2 class="victory-title">大地重見清涼！</h2>
+        <p class="victory-sub">碎片全部到手，密語解開了</p>
+
+        <div class="cert-box">
+            <div class="cert-seal">老師<br>認證</div>
+            <div class="cert-header">✦ 閱讀密室逃脫．完成證書 ✦</div>
+            <div class="cert-title-zh">茲證明</div>
+            <div class="cert-student-name" id="certName">同學</div>
+            <div class="cert-text">已完成〈后羿射日〉閱讀密室逃脫</div>
+            <div class="cert-text">難度：<strong id="certDiff"></strong>　關卡：<strong id="certLevels"></strong></div>
+            <div class="cert-divider"></div>
+            <div class="cert-text" style="font-size:0.95rem;">解開的密語</div>
+            <div class="cert-chars" id="certChars"></div>
+            <div class="cert-phrase" id="certPhrase"></div>
+            <div class="cert-divider"></div>
+            <div class="cert-score" id="certScore"></div>
+            <div class="cert-date" id="certDate"></div>
+        </div>
+
+        <p class="quote-block">
+            后羿射下九個太陽，卻特意留下一個。<br>
+            真正的英雄，<b>知道什麼要除掉，也知道什麼要留下</b>。<br>
+            <span class="quote-attr">—— 〈后羿射日〉閱讀挑戰</span>
+        </p>
+        <div class="final-btns">
+            <button class="btn-home" onclick="goHome()">🏠 回首頁</button>
+            <button class="btn-replay" onclick="replayGame()">🔄 再玩一次</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ═══════════ 場景敘述（刻意寫短，降低閱讀負擔） ═══════════ */
+const SCENARIOS = [
+    { icon:'🌅', text:'從前，太陽輪流上班，大地一片繁榮。' },
+    { icon:'🌳', text:'幾千丈高的扶桑樹上，十個太陽住在一起。' },
+    { icon:'🔥', text:'十個太陽一起跑上天空，大地開始遭殃。' },
+    { icon:'🏜️', text:'莊稼曬枯、河水蒸乾，森林燒成了灰燼。' },
+    { icon:'⛰️', text:'后羿翻過九十九座高山，腳步沒有停過。' },
+    { icon:'🏹', text:'他登上高山，拉開弓弩，搭上利箭。' },
+    { icon:'🌤️', text:'最後一關！只剩一個太陽，牠嚇得躲了起來。' }
+];
+
+/* ═══════════ 碎片與密語 ═══════════ */
+const FRAGMENTS = {
+    5: ['后','羿','射','九','日'],
+    7: ['后','羿','射','日','救','萬','民']
+};
+const PHRASES = {
+    5: '后羿射九日',
+    7: '后羿射日救萬民'
+};
+const DIFF_LABEL  = { beginner:'🌱 學徒射手', expert:'🏹 神箭高手' };
+const LEVEL_LABEL = { 5:'☀️ 五關', 7:'⛰️ 七關' };
+
+/* ═══════════ 題庫 ═══════════
+   正確答案固定放在 opts[0]，程式會自動打亂
+   quote：課文小提示（不用回頭翻課本，減輕記憶負擔）
+   hint ：答錯第一次時給的提示，不直接公布答案
+   ═══════════════════════════ */
+const QDB = {
+    beginner: [
+        { q:'很久很久以前，天上一共有幾個太陽？',
+          quote:'課文說：很久很久以前，天上有<b>十個</b>太陽。',
+          opts:['十個','九個','一個','十二個'],
+          ans:0, hint:'后羿射下九個之後，天上還剩一個。',
+          exp:'本來有十個太陽。后羿射下九個，剩下一個，這就是我們今天只看見一個太陽的由來。' },
+
+        { q:'十個太陽住在什麼地方？',
+          quote:'課文說：住在一棵巨大的幾千丈高的<b>扶桑樹</b>上。',
+          opts:['東方的扶桑樹上','西方的高山上','南方的大海裏','北方的雲層中'],
+          ans:0, hint:'太陽從哪一邊升起？牠們就住在那一邊。',
+          exp:'牠們生活在東方，住在一棵幾千丈高的扶桑樹上。太陽從東方升起，所以住在東方。' },
+
+        { q:'從前十個太陽是怎樣工作的？',
+          quote:'課文說：十個太陽<b>輪流工作</b>，每當黎明到來便跑上天空。',
+          opts:['輪流上天空工作','十個一起上天空','每月工作一次','從來都不工作'],
+          ans:0, hint:'後來出事，正是因為牠們改變了這個做法。',
+          exp:'本來是輪流工作，一次只有一個上天空。後來十個一起跑上去，才會出事。' },
+
+        { q:'從前人和動物的關係是怎樣的？',
+          quote:'課文說：人和動物像<b>鄰居和朋友</b>那樣生活在一起。',
+          opts:['像鄰居朋友，互不傷害','互相爭奪食物和水源','動物經常襲擊人類','人類把動物關起來'],
+          ans:0, hint:'那時候人類不會捕捉動物，動物也不會傷害人類。',
+          exp:'人和動物像鄰居朋友一樣相處，互不傷害。後來災難來了，這種關係才被破壞。' },
+
+        { q:'課文用哪八個字形容從前人們的生活作息？',
+          quote:'課文說：他們互助互愛，<b>日出而耕，日落而息</b>。',
+          opts:['日出而耕，日落而息','早出晚歸，風雨不改','日夜顛倒，不分晝夜','披星戴月，廢寢忘餐'],
+          ans:0, hint:'太陽出來就做事，太陽下山就休息。',
+          exp:'「日出而耕，日落而息」是說跟着太陽的時辰生活，寫出人類與太陽本來和諧的關係。' },
+
+        { q:'災難是怎樣開始的？',
+          quote:'課文說：十個太陽<b>突發奇想</b>，覺得一起周遊天空會很有趣。',
+          opts:['十個太陽一起跑上天空','扶桑樹突然倒了下來','人類先去攻打太陽','大海的水全部乾了'],
+          ans:0, hint:'牠們覺得一起出去玩會很有趣，結果呢？',
+          exp:'十個太陽一時興起，一起跑上天空，大地上的人和萬物就開始遭殃。' },
+
+        { q:'十個太陽一起發熱，大地變成怎樣？',
+          quote:'課文說：莊稼<b>曬枯</b>了，河水<b>蒸乾</b>了，森林<b>燒成灰燼</b>了。',
+          opts:['莊稼枯、河水乾、森林成灰','大雪紛飛，河水結成了冰','洪水泛濫，淹沒所有田地','刮起大風，吹倒許多房屋'],
+          ans:0, hint:'太陽帶來的是熱，所以災難會是哪一種？',
+          exp:'課文一連寫了三件事：莊稼曬枯、河水蒸乾、森林燒成灰燼，把災難寫得很有層次。' },
+
+        { q:'倖存的動物為什麼會傷害人類？',
+          quote:'課文說：發瘋似的尋找食物和水，<b>為了活命</b>不惜傷害人類。',
+          opts:['找不到食物水，為了活命','人類先動手捕捉牠們了','太陽下令要牠們這樣做','牠們本來就很討厭人類'],
+          ans:0, hint:'牠們原本跟人類是朋友，是什麼改變了這一切？',
+          exp:'動物找不到食物和水，為了活命才傷害人類。連朋友都變成敵人，可見災難有多嚴重。' },
+
+        { q:'人類向太陽下跪請求，結果怎樣？',
+          quote:'課文說：太陽<b>不為所動</b>，繼續恣意妄為。',
+          opts:['太陽不理會，繼續亂來','太陽答應了，馬上回去','太陽哭着向人類道歉','太陽把人類趕下大海'],
+          ans:0, hint:'「不為所動」是有沒有被打動？',
+          exp:'太陽完全不理會，繼續胡作非為。人類求也求不到，所以才需要后羿出手。' },
+
+        { q:'后羿是一個怎樣的人物？',
+          quote:'課文說：有個年輕英俊的英雄叫做后羿，他是個<b>神箭手</b>。',
+          opts:['年輕英俊的神箭手','年老力衰的老漁夫','東海龍宮的三太子','扶桑樹上的小太陽'],
+          ans:0, hint:'他最厲害的本領，跟弓箭有關。',
+          exp:'后羿是年輕英俊的英雄，也是箭法超羣的神箭手，這是他能夠射日的條件。' },
+
+        { q:'課文用哪四個字形容后羿的箭法？',
+          quote:'課文說：他箭法超羣，<b>百發百中</b>。',
+          opts:['百發百中','手舞足蹈','戰戰兢兢','恣意妄為'],
+          ans:0, hint:'意思是每一箭都射得中，一箭也不會落空。',
+          exp:'「百發百中」形容箭法極準，射一百次中一百次。其他三個詞在課文另有所指。' },
+
+        { q:'后羿去到東海邊之前，經過了什麼？',
+          quote:'課文說：爬過<b>九十九座高山</b>，跨過九十九條大河，穿過九十九個峽谷。',
+          opts:['九十九座山、河和峽谷','九座高山和九條大河','一片沙漠和一個森林','十個城市和十條村莊'],
+          ans:0, hint:'課文一連用了三次同一個數字。',
+          exp:'九十九座高山、九十九條大河、九十九個峽谷。這樣寫是要突出路途極其遙遠艱辛。' },
+
+        { q:'后羿一共射出幾枝箭、射下幾個太陽？',
+          quote:'課文說：后羿發出<b>九枝箭</b>，射下了<b>九個</b>太陽。',
+          opts:['九枝箭，九個太陽','十枝箭，十個太陽','九枝箭，十個太陽','十枝箭，九個太陽'],
+          ans:0, hint:'他百發百中，所以箭的數目和太陽的數目會一樣。',
+          exp:'九枝箭射下九個太陽，一箭也沒有落空，正好呼應前面「百發百中」。' },
+
+        { q:'后羿對最後一個太陽說了什麼？',
+          quote:'課文說：只要你好好工作，<b>晨出暮沒</b>，我不會傷害你的。',
+          opts:['好好工作就不會傷害你','馬上離開這個天空','把其他太陽救回來','以後不准再照亮大地'],
+          ans:0, hint:'后羿要的是太陽守規矩，不是要牠消失。',
+          exp:'后羿叫牠好好工作、按時辰晨出暮沒，就不會傷害牠。他要的是秩序，不是趕盡殺絕。' },
+
+        { q:'最後一個太陽答應之後，怎麼樣了？',
+          quote:'課文說：太陽<b>戰戰兢兢</b>地答應了，從此不敢再作惡。',
+          opts:['害怕地答應，不敢再作惡','偷偷逃走，躲了起來','大聲反抗，跟后羿打架','消失不見，天空變黑'],
+          ans:0, hint:'「戰戰兢兢」是形容非常害怕的樣子。',
+          exp:'太陽害怕地答應了，從此不敢再作惡，大地的灼熱終於消除。' },
+
+        { q:'故事的結局是什麼？',
+          quote:'課文說：后羿因為拯救了萬物，<b>功勞蓋世</b>，名字傳遍天下。',
+          opts:['人們歡呼，后羿名傳天下','后羿留在東海邊不回來','太陽全部消失，天空變黑','人類搬到扶桑樹上居住'],
+          ans:0, hint:'看看課文最後兩段寫的是什麼。',
+          exp:'大地灼熱消除，人們手舞足蹈、齊聲歡呼；后羿因為拯救萬物，功勞蓋世，名字傳遍天下。' }
+    ],
+
+    expert: [
+        { q:'這篇故事最像「神話」的地方是什麼？',
+          quote:'太陽會思考、會說話、會害怕，后羿一箭能射下太陽。',
+          opts:['人物有超能力，情節神奇','文章分成好幾個自然段落','故事裡出現了高山和大河','句子中用了很多標點符號'],
+          ans:0, hint:'想想神話跟一般故事最不一樣的地方是什麼。',
+          exp:'太陽會說話、后羿能射落太陽，都是超越現實的想像，這正是神話的特點。' },
+
+        { q:'課文寫后羿爬過九十九座高山、九十九條大河、九十九個峽谷，用了什麼手法？',
+          quote:'三次都用同一個數字「九十九」。',
+          opts:['誇飾兼排比，路途艱辛','精確記錄他經過的地方','說明中國有很多座高山','比喻他走路的速度很快'],
+          ans:0, hint:'真的剛好是九十九座嗎？作者為何要重複三次？',
+          exp:'「九十九」是誇張的說法，三句排在一起是排比，讓人感受到路途極其遙遠艱辛，也顯出后羿的決心。' },
+
+        { q:'課文開頭先寫太陽帶來光明和歡樂，用意是什麼？',
+          quote:'第一部分寫萬物蓬勃、人民安居；後面才寫十日並出的災難。',
+          opts:['形成對比，突顯災難可怕','說明太陽其實並沒有做錯','介紹扶桑樹的位置和高度','提醒讀者故事完全是虛構'],
+          ans:0, hint:'如果一開始就寫災難，讀者感受會不會沒那麼強烈？',
+          exp:'先寫美好，後寫毀滅，前後對比強烈，讀者更能體會災難的嚴重，也更明白后羿為何非出手不可。' },
+
+        { q:'「莊稼曬枯了，河水蒸乾了，森林燒成灰燼了」用了什麼修辭？',
+          quote:'三個句子的結構相同，一句接一句。',
+          opts:['排比','擬人','設問','對偶'],
+          ans:0, hint:'數一數有幾個結構相似的句子連在一起。',
+          exp:'三個結構相同的句子排在一起，是排比。這樣寫節奏強烈，把災難一層層推到讀者眼前。' },
+
+        { q:'后羿射下九個太陽，卻特意留下一個，表現出他什麼？',
+          quote:'他對最後一個太陽說：只要你好好工作，我不會傷害你。',
+          opts:['有智慧，知道人類需要太陽','心軟怕事，不敢再射下去','箭已用完，再沒辦法射了','跟那個太陽本來就是朋友'],
+          ans:0, hint:'如果十個太陽全部射下來，大地會變成怎樣？',
+          exp:'太陽本身沒有錯，錯的是十個一起出來。留下一個，大地才有光和熱。后羿要的是恢復秩序，不是趕盡殺絕——這是全課最重要的一點。' },
+
+        { q:'課文寫動物「為了活命不惜傷害曾經友好的人類」，作用是什麼？',
+          quote:'從前人和動物像鄰居朋友，互不傷害。',
+          opts:['說明災難連和諧都摧毀','表示動物本來就很兇殘','解釋人類為何要捕捉動物','讚美動物懂得保護自己'],
+          ans:0, hint:'比較災難前和災難後，人和動物的關係有什麼改變？',
+          exp:'連原本友好的關係都被破壞，可見災難之深。作者用關係的崩壞，寫出比枯萎和乾旱更深一層的破壞。' },
+
+        { q:'十個太陽做錯了什麼？',
+          quote:'牠們覺得一起周遊天空「肯定是一件很有趣的事情」。',
+          opts:['只顧自己好玩，不顧後果','故意想要消滅人類和動物','偷走了人類的糧食和食水','不肯聽從后羿說的命令'],
+          ans:0, hint:'牠們一開始的動機，是想害人還是想玩？',
+          exp:'牠們不是存心害人，只是一時貪玩、不顧後果。故事提醒我們：做事只顧自己開心，也可能造成大災難。' },
+
+        { q:'「恣意妄為」在文中是形容誰？是什麼意思？',
+          quote:'課文說：太陽不為所動，繼續<b>恣意妄為</b>。',
+          opts:['形容太陽任意亂來不守規矩','形容后羿勇敢地挺身而出','形容動物四處流竄找食物','形容人類跪下請求的樣子'],
+          ans:0, hint:'這句話前面在寫誰不理會人類的請求？',
+          exp:'「恣意妄為」是任意胡來、不守規矩，形容太陽不理人類死活。這也解釋了后羿為何要出手。' },
+
+        { q:'「手舞足蹈」形容人們什麼時候的情形？',
+          quote:'課文說：大地的灼熱消除了，人們高興得<b>手舞足蹈</b>。',
+          opts:['災難結束後高興得又跳又舞','被太陽曬得痛苦地掙扎','向太陽下跪請求的時候','四處逃跑躲避烈日的時候'],
+          ans:0, hint:'這個詞出現在故事的哪一個階段？災難中還是災難後？',
+          exp:'「手舞足蹈」形容高興得手腳都動起來，寫的是災難結束、大地重見清涼時人們的狂喜。' },
+
+        { q:'從后羿的整體表現看，他是一個怎樣的英雄？',
+          quote:'他為苦難中的人們出手，長途跋涉，最後又留下一個太陽。',
+          opts:['勇敢為民，而且做事有分寸','武功高強，但是脾氣暴躁','聰明機警，卻只顧自己','善良軟弱，遇事就退縮'],
+          ans:0, hint:'他既敢射太陽，又懂得留下一個，這兩點合起來說明什麼？',
+          exp:'他勇敢、肯為百姓吃苦，同時懂得分寸——除掉多餘的，保留必需的。這比單純的武力更值得敬佩。' },
+
+        { q:'這個故事主要想告訴我們什麼？',
+          quote:'后羿看到人們生活在苦難中，便決心幫助他們脫離苦海。',
+          opts:['讚美為百姓挺身而出的英雄','提醒我們夏天不要曬太陽','說明弓箭是很厲害的武器','教我們遇到困難要先逃跑'],
+          ans:0, hint:'課文花最多筆墨寫的，是后羿為誰而做？',
+          exp:'故事讚美后羿為民除害、拯救萬物的精神，也帶出「凡事過度就會成災」的道理。' },
+
+        { q:'太陽在故事裡既帶來光明，又帶來災難。這說明什麼道理？',
+          quote:'一個太陽讓萬物生長，十個太陽卻燒毀一切。',
+          opts:['再好的東西，過頭也成災','太陽本來就是有害的東西','光和熱對萬物完全沒有用','數量愈多的東西一定愈好'],
+          ans:0, hint:'太陽本身有沒有改變？改變的是什麼？',
+          exp:'太陽沒有變，變的是數量。同一樣東西，適量是恩惠，過量就是災難——這是本課最深的一層意思。' },
+
+        { q:'課文寫最後一個太陽「嚇呆了」「慌慌張張想找地方躲藏」，這是什麼寫法？',
+          quote:'太陽本來是不會害怕、不會躲藏的。',
+          opts:['擬人，把太陽當成人來寫','誇飾，把太陽寫得很大','摹聲，寫出太陽的聲音','排比，一連寫三個動作'],
+          ans:0, hint:'太陽會不會真的感到害怕？作者把牠當成什麼來寫？',
+          exp:'把太陽寫得會害怕、會躲藏、會答應，是擬人法。神話常用擬人，讓天地萬物都有了性格。' },
+
+        { q:'課文說后羿「功勞蓋世」，這四個字是什麼意思？',
+          quote:'課文說：后羿因為拯救了萬物，<b>功勞蓋世</b>，名字傳遍天下。',
+          opts:['功勞大得世上無人能比','功勞已經被世人忘記','功勞需要用世代來計算','功勞只在他家鄉流傳'],
+          ans:0, hint:'「蓋」在這裡是「超過、勝過」的意思。',
+          exp:'「蓋世」是超過世上所有人。因為他拯救了萬物，功勞大得無人能比，名字才會傳遍天下。' },
+
+        { q:'這一課和〈哪吒鬧東海〉有什麼共同點？',
+          quote:'一個射下九個太陽，一個制伏東海惡龍，都是為了百姓。',
+          opts:['都寫少年英雄為民除害','都以悲慘的結局收場','主角都是天上的神仙','都在講海底世界的事'],
+          ans:0, hint:'比較兩位主角出手的原因，是為自己還是為別人？',
+          exp:'兩課都是英雄為民除害的神話：哪吒制伏惡龍，后羿射落烈日，最後百姓都過上安穩日子。' },
+
+        { q:'下列哪一項「不是」神話故事常見的特點？',
+          quote:'神話常有超能力、神奇情節，也常解釋事物的由來。',
+          opts:['內容完全依照真實歷史記載','主角擁有超乎常人的本領','情節充滿想像、超越現實','常解釋自然現象的由來'],
+          ans:0, hint:'這題要找「不是」的那一個，小心看清楚題目。',
+          exp:'神話是想像出來的，不必符合真實歷史。本課正好解釋了「為什麼天上只有一個太陽」這個自然現象。' }
+    ]
+};
+
+/* ═══════════ 音效 ═══════════ */
+let soundOn = false;   /* 預設關閉，避免干擾專注 */
+const bgm    = document.getElementById('bgm');
+const sfxWin = document.getElementById('sfxWin');
+
+function setSoundBtn(icon, label) {
+    const b = document.getElementById('btnSound');
+    b.firstChild.nodeValue = icon + ' ';
+    document.getElementById('soundLabel').textContent = label;
+}
+/* 音檔載不到時明確告知，不要默默失敗 */
+function audioFail() {
+    soundOn = false;
+    const b = document.getElementById('btnSound');
+    b.setAttribute('aria-pressed', false);
+    setSoundBtn('⚠️', '找不到音檔');
+    b.title = '請確認 index.html 旁邊有 assets/audio/ 資料夾';
+}
+function toggleSound() {
+    soundOn = !soundOn;
+    const b = document.getElementById('btnSound');
+    b.setAttribute('aria-pressed', soundOn);
+    setSoundBtn(soundOn ? '🔊' : '🔇', soundOn ? '音樂開' : '音樂關');
+    if (soundOn) { bgm.play().catch(audioFail); } else { bgm.pause(); sfxWin.pause(); }
+}
+function playBGM()  { if (soundOn) bgm.play().catch(audioFail); }
+function stopBGM()  { bgm.pause(); bgm.currentTime = 0; }
+function playWin()  { if (!soundOn) return; bgm.pause(); sfxWin.currentTime = 0; sfxWin.play().catch(()=>{}); }
+
+/* ═══════════ 動畫模式 ═══════════ */
+let motionOn = false;  /* 預設關閉，畫面安靜好專心 */
+function toggleMotion() {
+    motionOn = !motionOn;
+    document.body.classList.toggle('motion-on', motionOn);
+    const b = document.getElementById('btnMotion');
+    b.setAttribute('aria-pressed', motionOn);
+    document.getElementById('motionLabel').textContent = motionOn ? '動畫開' : '動畫關';
+}
+
+/* ═══════════ 字級 ═══════════ */
+let bigText = false;
+function toggleBigText() {
+    bigText = !bigText;
+    document.body.classList.toggle('big-text', bigText);
+    const b = document.getElementById('btnText');
+    b.setAttribute('aria-pressed', bigText);
+    document.getElementById('textLabel').textContent = bigText ? '字級特大' : '字級標準';
+}
+
+/* ═══════════ 廣東話朗讀（讀寫障礙的主要支援） ═══════════
+   優先挑選粵語 (yue / zh-HK) 語音；找不到才退回其他中文語音
+   ═══════════════════════════════════════════════════ */
+const canSpeak = 'speechSynthesis' in window;
+let cantoVoice = null;
+
+function pickCantoneseVoice() {
+    if (!canSpeak) return;
+    const voices = speechSynthesis.getVoices();
+    if (!voices.length) return;
+    cantoVoice =
+        voices.find(v => /^yue/i.test(v.lang)) ||
+        voices.find(v => /zh[-_]HK/i.test(v.lang)) ||
+        voices.find(v => /cantonese|粵|廣東/i.test(v.name)) ||
+        voices.find(v => /^zh/i.test(v.lang)) ||
+        null;
+}
+if (canSpeak) {
+    pickCantoneseVoice();
+    speechSynthesis.onvoiceschanged = pickCantoneseVoice;
+} else {
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.btn-speak, .btn-speak-sm').forEach(b => b.style.display = 'none');
+    });
+}
+
+function say(text) {
+    if (!canSpeak || !text) return;
+    const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, ''));
+    u.lang = 'zh-HK';                    /* 廣東話 */
+    if (cantoVoice) u.voice = cantoVoice;
+    u.rate = 0.82;                       /* 放慢語速 */
+    u.pitch = 1.0;
+    speechSynthesis.speak(u);
+}
+function stopSpeaking() { if (canSpeak) speechSynthesis.cancel(); }
+
+function speakQuestion() {
+    stopSpeaking();
+    const q = G.questions[G.cur];
+    const btn = document.getElementById('btnSpeak');
+    btn.classList.add('speaking');
+    say(q.q);
+    if (q.quote) say('提示：' + q.quote);
+    const LT = ['A','B','C','D'];
+    G.displayOpts.forEach((o, i) => say('選項 ' + LT[i] + '，' + o));
+    setTimeout(() => btn.classList.remove('speaking'), 800);
+}
+function speakFeedback() {
+    stopSpeaking();
+    say(document.getElementById('fbHeadText').textContent);
+    say(document.getElementById('fbExplain').textContent);
+}
+
+/* ═══════════ 遊戲狀態 ═══════════ */
+let G = { diff:null, levels:null, cur:0, correct:0, questions:[], studentName:'',
+          currentAnsIdx:0, displayOpts:[], wrongCount:0 };
+
+function pick(type, val, el) {
+    if (type === 'diff') {
+        document.querySelectorAll('#cBeginner,#cExpert').forEach(b => b.classList.remove('picked'));
+        G.diff = val;
+    } else {
+        document.querySelectorAll('#c5,#c7').forEach(b => b.classList.remove('picked'));
+        G.levels = val;
+    }
+    el.classList.add('picked');
+    document.getElementById('btnStart').disabled = !(G.diff && G.levels);
+}
+
+function switchTo(id, afterFn) {
+    stopSpeaking();
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    window.scrollTo(0, 0);
+    if (afterFn) afterFn();
+}
+
+function goHome() {
+    stopBGM(); stopSpeaking();
+    G = { diff:null, levels:null, cur:0, correct:0, questions:[], studentName:'',
+          currentAnsIdx:0, displayOpts:[], wrongCount:0 };
+    document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('picked'));
+    document.getElementById('btnStart').disabled = true;
+    switchTo('homeScreen');
+}
+
+function shuffled(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function startGame() {
+    G.questions = shuffled(QDB[G.diff]).slice(0, G.levels);
+    G.cur = 0; G.correct = 0;
+    playBGM();
+    switchTo('gameScreen', () => { buildFragRow(); renderLevel(); });
+}
+
+function buildFragRow() {
+    const row = document.getElementById('fragRow');
+    row.innerHTML = '';
+    FRAGMENTS[G.levels].forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'frag-slot'; d.id = `fs${i}`;
+        d.textContent = '？';
+        row.appendChild(d);
+    });
+}
+
+function renderLevel() {
+    stopSpeaking();
+    const q  = G.questions[G.cur];
+    const sc = SCENARIOS[G.cur % SCENARIOS.length];
+    const LT = ['A','B','C','D'];
+    const left = G.levels - G.cur;
+
+    G.wrongCount = 0;
+
+    document.getElementById('pgLevel').textContent  = `第 ${G.cur + 1} 關`;
+    document.getElementById('pgCount').textContent  = left === 1 ? '最後一關！' : `還有 ${left} 關`;
+    document.getElementById('pgFill').style.width   = `${(G.cur / G.levels) * 100}%`;
+    document.getElementById('sceneIcon').textContent = sc.icon;
+    document.getElementById('sceneBody').textContent = sc.text;
+    document.getElementById('qText').textContent = q.q;
+
+    const qq = document.getElementById('qQuote');
+    if (q.quote) { qq.innerHTML = '📖 ' + q.quote; qq.style.display = 'block'; }
+    else { qq.style.display = 'none'; }
+
+    /* 選項隨機排列（正確答案不會固定在第一個） */
+    const perm = shuffled(q.opts.map((_, i) => i));
+    G.displayOpts   = perm.map(i => q.opts[i]);
+    G.currentAnsIdx = perm.indexOf(q.ans);
+
+    const grid = document.getElementById('ansGrid');
+    grid.innerHTML = '';
+    G.displayOpts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'ans-btn'; btn.id = `ab${i}`;
+        btn.innerHTML = `<span class="ans-badge">${LT[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => handleAnswer(i);
+        grid.appendChild(btn);
+    });
+
+    document.getElementById('fbBox').className = 'fb-box';
+    document.getElementById('fbFrag').className = 'fb-frag';
+    document.getElementById('btnNext').style.display = 'none';
+}
+
+function handleAnswer(idx) {
+    const q = G.questions[G.cur];
+
+    if (idx === G.currentAnsIdx) {
+        document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
+        document.getElementById(`ab${idx}`).classList.add('correct');
+        if (G.wrongCount === 0) G.correct++;
+        showFeedback('ok', '答對了！拿到一塊碎片', q.exp);
+        unlockFragment();
+        return;
+    }
+
+    /* 答錯：只關掉這個選項，其他還能再選 */
+    G.wrongCount++;
+    const wrongBtn = document.getElementById(`ab${idx}`);
+    wrongBtn.classList.add('wrong');
+    wrongBtn.disabled = true;
+
+    const remaining = [...document.querySelectorAll('.ans-btn')].filter(b => !b.disabled).length;
+
+    if (remaining > 1) {
+        showFeedback('tip', G.wrongCount === 1 ? '再想一想，這裡有個提示' : '快到了，再選一個看看', q.hint);
+    } else {
+        /* 只剩正確答案，直接公布 */
+        document.getElementById(`ab${G.currentAnsIdx}`).classList.add('correct');
+        document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
+        showFeedback('ng', '正確答案是這一個', q.exp);
+        unlockFragment();
+    }
+}
+
+function unlockFragment() {
+    const slot = document.getElementById(`fs${G.cur}`);
+    if (slot) { slot.textContent = FRAGMENTS[G.levels][G.cur]; slot.classList.add('lit'); }
+    document.getElementById('fbFragChar').textContent = FRAGMENTS[G.levels][G.cur];
+    document.getElementById('fbFrag').className = 'fb-frag show';
+    document.getElementById('btnNext').style.display = 'inline-block';
+}
+
+function showFeedback(kind, head, body) {
+    const map  = { ok:'fb-ok', ng:'fb-ng', tip:'fb-tip' };
+    const icon = { ok:'⭕', ng:'💡', tip:'💡' };
+    document.getElementById('fbBox').className = 'fb-box show ' + map[kind];
+    document.getElementById('fbHeadText').textContent = icon[kind] + ' ' + head;
+    document.getElementById('fbExplain').textContent  = body;
+}
+
+function nextLevel() {
+    stopSpeaking();
+    G.cur++;
+    if (G.cur >= G.levels) { stopBGM(); showNameScreen(); }
+    else { renderLevel(); window.scrollTo(0, 0); }
+}
+
+function showNameScreen() {
+    switchTo('nameScreen', () => {
+        document.getElementById('nameInput').value = '';
+        document.getElementById('btnConfirm').disabled = true;
+    });
+}
+
+function showVictory() {
+    G.studentName = document.getElementById('nameInput').value.trim() || '同學';
+    switchTo('victoryScreen', () => {
+        document.getElementById('certName').textContent   = G.studentName;
+        document.getElementById('certDiff').textContent   = DIFF_LABEL[G.diff];
+        document.getElementById('certLevels').textContent = LEVEL_LABEL[G.levels];
+
+        const chars = document.getElementById('certChars');
+        chars.innerHTML = '';
+        FRAGMENTS[G.levels].forEach(ch => {
+            const d = document.createElement('div');
+            d.className = 'cert-char'; d.textContent = ch;
+            chars.appendChild(d);
+        });
+
+        document.getElementById('certPhrase').textContent = PHRASES[G.levels];
+        document.getElementById('certScore').textContent =
+            `完成 ${G.levels} 關 · 一次答對 ${G.correct} 題`;
+
+        const now = new Date();
+        document.getElementById('certDate').textContent =
+            `完成日期：${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日`;
+
+        playWin();
+        if (motionOn) launchConfetti();
+    });
+}
+
+function replayGame() {
+    G.cur = 0; G.correct = 0;
+    G.questions = shuffled(QDB[G.diff]).slice(0, G.levels);
+    playBGM();
+    switchTo('gameScreen', () => { buildFragRow(); renderLevel(); });
+}
+
+function launchConfetti() {
+    const palette = ['#d94a1e','#f0b93a','#ffe3a5','#1f6b5c','#ffffff'];
+    for (let i = 0; i < 70; i++) {
+        setTimeout(() => {
+            const p = document.createElement('div');
+            p.className = 'confetti-p';
+            const sz = Math.random() * 10 + 6;
+            const round = Math.random() > 0.5;
+            p.style.cssText = [
+                `left:${(Math.random()*100).toFixed(1)}vw`, `top:-16px`,
+                `width:${sz}px`, `height:${sz * (round ? 1 : 0.45)}px`,
+                `background:${palette[Math.floor(Math.random()*palette.length)]}`,
+                `border-radius:${round ? '50%' : '2px'}`,
+                `--dur:${(Math.random()*2+2.5).toFixed(1)}s`
+            ].join(';');
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 5500);
+        }, i * 40);
+    }
+}
+
+document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !document.getElementById('btnConfirm').disabled) showVictory();
+});
+</script>
+
+</body>
+</html>
